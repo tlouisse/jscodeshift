@@ -11,13 +11,15 @@
 /*global jest, describe, it, expect*/
 
 const core = require('../core');
+// There is no default parser any more, so bind one for the tests that parse.
+const coreBabel = core.withParser('babel');
 const recast = require('recast');
 const b = recast.types.builders;
 const NodePath = recast.types.NodePath;
 
 describe('core API', function() {
   it('returns a Collection from a source string', function() {
-    expect(core('var foo;').constructor.name ).toContain('Collection');
+    expect(coreBabel('var foo;').constructor.name ).toContain('Collection');
   });
 
   it('returns a Collection from an AST node', function() {
@@ -51,7 +53,7 @@ describe('core API', function() {
 
   it('returns the source as is if nothing was modified', function () {
     const source = '\nvar foo;\n';
-    expect(core(source).toSource()).toEqual(source);
+    expect(coreBabel(source).toSource()).toEqual(source);
   });
 
   it('plugins are called with core', function (done) {

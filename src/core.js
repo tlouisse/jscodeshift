@@ -180,4 +180,20 @@ function enrichCore(core, parser) {
   return core;
 }
 
-module.exports = enrichCore(core, getParser());
+// There is no default parser - every parser backend's AST library is an
+// optional peerDependency, so jscodeshift itself must not force one on
+// every consumer. `require('jscodeshift')` still needs *something*
+// parser-shaped to bootstrap `core.template` etc at module load time, so
+// this stub is used until the caller picks a real one via `.withParser()`
+// or `options.parser` - it only throws if actually asked to parse.
+const NO_PARSER_SELECTED = {
+  parse() {
+    throw new Error(
+      'jscodeshift has no default parser. Call jscodeshift.withParser(' +
+      '"babel"|"babylon"|"oxc"|"ts"|"tsx") or pass options.parser, and ' +
+      'make sure that parser\'s AST library is installed (see getParser.js).'
+    );
+  },
+};
+
+module.exports = enrichCore(core, NO_PARSER_SELECTED);

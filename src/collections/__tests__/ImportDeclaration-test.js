@@ -35,7 +35,7 @@ describe("ImportDeclaration API", function () {
           'import Foo, { Bar, Baz } from "@meta/foo";',
           'import { Bar as Burger } from "@meta/bar";',
         ].join("\n"),
-        { parser: getParser() }
+        { parser: getParser('babel') }
       ).program,
     ];
   });
@@ -122,7 +122,7 @@ describe("ImportDeclaration API", function () {
 
       it("inserts an ImportDeclaration when called on a File", function () {
         const file = recast.parse('import FooBar from "XYZ";', {
-          parser: getParser(),
+          parser: getParser('babel'),
         });
 
         Collection.fromNodes([file]).insertImportDeclaration("@foo/bar", [

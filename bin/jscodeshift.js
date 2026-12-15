@@ -15,7 +15,11 @@ const fs = require('fs');
 const path = require('path');
 const pkg = require('../package.json');
 
-const { DEFAULT_EXTENSIONS } = require('@babel/core');
+// Same as @babel/core's DEFAULT_EXTENSIONS, inlined so this file doesn't
+// force a @babel/core require just to read a 6-item constant - @babel/core
+// is an optional peerDependency now, only needed for --babel transform-file
+// compilation or the babel/babylon/ts/tsx parsers, not for every CLI run.
+const DEFAULT_EXTENSIONS = ['.js', '.jsx', '.es6', '.es', '.mjs', '.cjs'];
 const defaultExtensions = DEFAULT_EXTENSIONS.concat(['ts', 'tsx']).map(
   (ext) => (ext.startsWith('.') ? ext.substring(1) : ext)
 ).sort().join(',');
@@ -64,8 +68,8 @@ const parser = require('../src/argsParser')
     babel: {
       display_index: 0,
       flag: true,
-      default: true,
-      help: 'apply babeljs to the transform file'
+      default: false,
+      help: 'apply babeljs to the transform file (off by default: needs the @babel/* optional peerDependencies installed)'
     },
     extensions: {
       display_index: 3,
@@ -109,14 +113,13 @@ const parser = require('../src/argsParser')
     },
     parser: {
       display_index: 9,
-      choices: ['babel', 'babylon', 'flow', 'ts', 'tsx'],
-      default: 'babel',
-      help: 'the parser to use for parsing the source files'
+      choices: ['babel', 'babylon', 'oxc', 'ts', 'tsx'],
+      help: 'the parser to use for parsing the source files (required - no default). Each parser\'s AST library is an optional peerDependency: @babel/parser for babel/babylon/ts/tsx, or oxc-parser + acorn + acorn-jsx + acorn-typescript for oxc'
     },
     parserConfig: {
       display_index: 10,
       full: 'parser-config',
-      help: 'path to a JSON file containing a custom parser configuration for flow or babylon',
+      help: 'path to a JSON file containing a custom parser configuration for oxc or babylon',
       metavar: 'FILE',
       process: file => JSON.parse(fs.readFileSync(file)),
     },
@@ -132,12 +135,19 @@ const parser = require('../src/argsParser')
       help: 'print version and exit',
       callback: function() {
         const requirePackage = require('../utils/requirePackage');
+        const optionalVersion = (name) => {
+          try {
+            return requirePackage(name).version;
+          } catch (_) {
+            return 'not installed';
+          }
+        };
         return [
           `jscodeshift: ${pkg.version}`,
-          ` - babel: ${require('@babel/core').version}`,
-          ` - babylon: ${requirePackage('@babel/parser').version}`,
-          ` - flow: ${requirePackage('flow-parser').version}`,
-          ` - recast: ${requirePackage('recast').version}\n`,
+          ` - babel: ${optionalVersion('@babel/core')}`,
+          ` - babylon: ${optionalVersion('@babel/parser')}`,
+          ` - oxc: ${optionalVersion('oxc-parser')}`,
+          ` - recast: ${optionalVersion('recast')}\n`,
         ].join('\n');
       },
     },

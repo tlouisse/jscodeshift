@@ -22,7 +22,7 @@ describe('Worker API', () => {
     const sourcePath = createTempFileWith('foo');
     const emitter = worker([transformPath]);
 
-    emitter.send({files: [sourcePath]});
+    emitter.send({files: [sourcePath], options: {parser: 'babel'}});
     emitter.once('message', (data) => {
       expect(data.status).toBe('ok');
       expect(data.msg).toBe(sourcePath);
@@ -41,7 +41,7 @@ describe('Worker API', () => {
     const sourcePath = createTempFileWith('const x = 10;');
 
     const emitter = worker([transformPath]);
-    emitter.send({files: [sourcePath]});
+    emitter.send({files: [sourcePath], options: {parser: 'babel'}});
     emitter.once('message', (data) => {
       expect(data.status).toBe('ok');
       expect(getFileContent(sourcePath)).toBe(
@@ -64,29 +64,12 @@ describe('Worker API', () => {
       );
     }
     function getSourceFile() {
-      // This code cannot be parsed by Babel v5
       return createTempFileWith(
          'const x = (a: Object, b: string): void => {}'
       );
     }
 
-    it('errors if new flow type code is parsed with babel v5', done => {
-      const worker = require('../Worker');
-      const transformPath = createTransformWith(
-        'api.jscodeshift(fileInfo.source); return "changed";'
-      );
-      const sourcePath = getSourceFile();
-      const emitter = worker([transformPath]);
-
-      emitter.send({files: [sourcePath]});
-      emitter.once('message', (data) => {
-        expect(data.status).toBe('error');
-        expect(data.msg).toMatch('SyntaxError');
-        done();
-      });
-    });
-
-    ['flow', 'babylon'].forEach(parser => {
+    ['oxc', 'babylon'].forEach(parser => {
       it(`uses ${parser} if configured as such`, done => {
         const worker = require('../Worker');
         const transformPath = getTransformForParser(parser);
@@ -102,7 +85,7 @@ describe('Worker API', () => {
       });
     });
 
-    ['babylon', 'flow', 'tsx'].forEach(parser => {
+    ['babylon', 'oxc', 'tsx'].forEach(parser => {
       it(`can parse JSX with ${parser}`, done => {
         const worker = require('../Worker');
         const transformPath = getTransformForParser(parser);
@@ -120,9 +103,9 @@ describe('Worker API', () => {
       });
     });
 
-    it('can parse enums with flow', done => {
+    it('can parse enums with the ts parser', done => {
       const worker = require('../Worker');
-      const transformPath = getTransformForParser('flow');
+      const transformPath = getTransformForParser('ts');
       const sourcePath = createTempFileWith(
         'enum E {A, B}'
       );

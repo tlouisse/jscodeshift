@@ -68,7 +68,7 @@ describe('argsParser', function() {
           );
 
           if (typeof testCase.expected === 'string') {
-            expect(parse).toThrowError(testCase.expected);
+            expect(parse).toThrow(testCase.expected);
           } else {
             expect(parse()).toEqual(testCase.expected);
           }
@@ -79,7 +79,7 @@ describe('argsParser', function() {
             testCase.args.map(args => args.join('='))
           );
           if (typeof testCase.expected === 'string') {
-            expect(parse).toThrowError(testCase.expected);
+            expect(parse).toThrow(testCase.expected);
           } else {
             expect(parse()).toEqual(testCase.expected);
           }

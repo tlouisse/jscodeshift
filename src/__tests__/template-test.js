@@ -20,7 +20,7 @@ describe('Templates', () => {
   beforeEach(() => {
     jest.resetModules();
 
-    jscodeshift = require('../core');
+    jscodeshift = require('../core').withParser('babel');
     const template = jscodeshift.template;
     expression = template.expression;
     statement = template.statement;
@@ -80,7 +80,7 @@ while (i < 10) {
   });
 
   it('can be used with a different parser', () => {
-    const parser = require('../../parser/flow')();
+    const parser = require('../../parser/babylon')();
     const template = require('../template')(parser);
     const node = {type: 'Literal', value: 41};
 
@@ -120,7 +120,7 @@ while (i < 10) {
     .toEqual(expected);
   });
 
-  for (const parser of ['babel', 'babylon', 'flow', 'ts', 'tsx']) {
+  for (const parser of ['babel', 'babylon', 'oxc', 'ts', 'tsx']) {
     it(`asyncExpression correctly parses expressions with await -- ${parser}`, () => {
       const expected = '{\n  bar: await baz\n}'
       const j = jscodeshift.withParser(parser)

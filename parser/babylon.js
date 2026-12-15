@@ -8,7 +8,18 @@
 
 'use strict';
 
-const babylon = require('@babel/parser');
+// @babel/parser is an optional peerDependency (not forced on consumers who
+// pick a different --parser), so it's required lazily with a clear error.
+function loadBabylon() {
+  try {
+    return require('@babel/parser');
+  } catch (err) {
+    throw new Error(
+      'The "babylon" parser needs @babel/parser installed as an optional ' +
+      `peerDependency. Run: npm install @babel/parser\n\n(original error: ${err.message})`
+    );
+  }
+}
 
 const defaultOptions = {
   sourceType: 'module',
@@ -51,7 +62,7 @@ const defaultOptions = {
 module.exports = function(options=defaultOptions) {
   return {
     parse(code) {
-      return babylon.parse(code, options);
+      return loadBabylon().parse(code, options);
     },
   };
 };

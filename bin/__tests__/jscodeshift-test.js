@@ -27,6 +27,11 @@ function readFile(path) {
 }
 
 function run(args, stdin, cwd) {
+  // There is no default parser any more, so inject one for tests that don't
+  // care about parser selection (tests that do pass their own --parser).
+  if (!args.includes('--parser')) {
+    args = ['--parser', process.env.JSCODESHIFT_TEST_PARSER || 'babel', ...args];
+  }
   return new Promise(resolve => {
     const jscodeshift = child_process.spawn(
       path.join(__dirname, '../jscodeshift.sh'),
@@ -157,7 +162,7 @@ describe('jscodeshift CLI', () => {
         'const a = 42; return a;'
       );
       return Promise.all([
-        run(['-t', transform, sourceA]).then(
+        run(['--babel', '-t', transform, sourceA]).then(
           () => {
             expect(readFile(sourceA).toString())
               .toEqual('42');
@@ -173,7 +178,7 @@ describe('jscodeshift CLI', () => {
         'const a = {...{foo: 42}, bar: 21}; return a.foo;'
       );
       return Promise.all([
-        run(['-t', transform, sourceA]).then(
+        run(['--babel', '-t', transform, sourceA]).then(
           () => {
             expect(readFile(sourceA).toString())
               .toEqual('42');
@@ -190,25 +195,10 @@ describe('jscodeshift CLI', () => {
         }).toString();
       `);
       return Promise.all([
-        run(['-t', transform, sourceA]).then(
+        run(['--babel', '-t', transform, sourceA]).then(
           () => {
             expect(readFile(sourceA).toString())
               .toMatch(/\(this,\s*['"]x['"]/);
-          }
-        ),
-      ]);
-    });
-
-    it('supports flow type annotations in transform files', () => {
-      const sourceA = createTempFileWith('a', 'sourceA', '.js');
-      const transform = createTransformWith(
-        'return (function() { "use strict"; const a: number = 42; }).toString();'
-      );
-      return Promise.all([
-        run(['-t', transform, sourceA]).then(
-          () => {
-            expect(readFile(sourceA).toString())
-              .toMatch(/a\s*=\s*42/);
           }
         ),
       ]);
@@ -221,7 +211,7 @@ describe('jscodeshift CLI', () => {
         '.ts'
       );
       return Promise.all([
-        run(['-t', transform, sourceA]).then(
+        run(['--babel', '-t', transform, sourceA]).then(
           args => {
             expect(readFile(sourceA).toString())
               .toMatch(/function\s+foo\(x\)\s*{}/);
@@ -242,7 +232,7 @@ describe('jscodeshift CLI', () => {
         '.ts'
       );
       return Promise.all([
-        run(['-t', transform, sourceA]).then(
+        run(['--babel', '-t', transform, sourceA]).then(
           args => {
             expect(readFile(sourceA).toString())
               .toMatch(/function\s*\(x\)\s*{}/);

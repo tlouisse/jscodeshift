@@ -54,7 +54,7 @@ describe('VariableDeclarators', function() {
       '}',
       'class Foo { @decorator\n*stuff() {} }',
       '<Component foo={foo} />',
-    ].join('\n'), {parser: getParser()}).program];
+    ].join('\n'), {parser: getParser('babel')}).program];
   });
 
   describe('Traversal', function() {
@@ -135,7 +135,7 @@ describe('VariableDeclarators', function() {
         'var obj2 = {',
         '  foo,',
         '};',
-      ].join('\n'), {parser: getParser()}).program];
+      ].join('\n'), {parser: getParser('babel')}).program];
 
       // Outputs:
       // var newFoo = 42;
@@ -175,7 +175,7 @@ describe('VariableDeclarators', function() {
       nodes = [recast.parse([
         'var span = useRef(null);',
         'var element = <span ref={span}></span>;',
-      ].join('\n'), {parser: getParser()}).program];
+      ].join('\n'), {parser: getParser('babel')}).program];
 
       Collection.fromNodes(nodes)
         .findVariableDeclarators('span')
@@ -192,7 +192,7 @@ describe('VariableDeclarators', function() {
         'var Span = require("./Span");',
         'var span = useRef(null);',
         'var element = <Span ref={span}></Span>;',
-      ].join('\n'), {parser: getParser()}).program];
+      ].join('\n'), {parser: getParser('babel')}).program];
 
       Collection.fromNodes(nodes)
         .findVariableDeclarators('Span')
@@ -209,7 +209,7 @@ describe('VariableDeclarators', function() {
         'var foo = 42;',
         'export { foo };',
         'export { foo as baz };',
-      ].join('\n'), {parser: getParser()});
+      ].join('\n'), {parser: getParser('babel')});
       nodes = [ast.program];
 
       Collection.fromNodes(nodes)
@@ -227,7 +227,7 @@ describe('VariableDeclarators', function() {
         'var foo = 42;',
         'export { foo as baz } from "module";',
         'export { foo } from "module2";',
-      ].join('\n'), {parser: getParser()});
+      ].join('\n'), {parser: getParser('babel')});
       nodes = [ast.program];
 
       Collection.fromNodes(nodes)

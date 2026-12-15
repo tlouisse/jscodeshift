@@ -79,7 +79,7 @@ describe('matchNode', function() {
 
     needle.mockReturnValue(true);
     expect(haystack).toMatchNode(needle);
-    expect(needle).toBeCalledWith(haystack);
+    expect(needle).toHaveBeenCalledWith(haystack);
 
     needle.mockReturnValue(false);
     expect(haystack).not.toMatchNode(needle);
@@ -95,8 +95,8 @@ describe('matchNode', function() {
     needle.name.mockReturnValue(true);
     needle.value.mockReturnValue(true);
     expect(haystack).toMatchNode(needle);
-    expect(needle.name).toBeCalledWith(haystack.name);
-    expect(needle.value).toBeCalledWith(haystack.value);
+    expect(needle.name).toHaveBeenCalledWith(haystack.name);
+    expect(needle.value).toHaveBeenCalledWith(haystack.value);
 
     needle.name.mockReturnValue(false);
     needle.value.mockReturnValue(true);

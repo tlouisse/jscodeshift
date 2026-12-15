@@ -88,7 +88,7 @@ describe('Collection API', function() {
 
       expect(collection.getNames).toBeDefined();
       collection.getNames();
-      expect(getNames).toBeCalled();
+      expect(getNames).toHaveBeenCalled();
     });
 
     it('throws if a method is called for the wrong node type', function() {
@@ -325,7 +325,7 @@ describe('Collection API', function() {
     describe('get', function() {
       it('should throw descriptive error when no paths are present', function() {
         const root = Collection.fromNodes([]);
-        expect(() => root.get()).toThrowError(/cannot call "get" on a collection with no paths/);
+        expect(() => root.get()).toThrow(/cannot call "get" on a collection with no paths/);
       });
     });
   });

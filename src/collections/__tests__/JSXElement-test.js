@@ -39,7 +39,7 @@ describe('JSXCollection API', function() {
       '  <Child id="2" foo="baz" baz/>',
       '  {"foo"}',
       '</FooBar>'
-    ].join('\n'), {parser: getParser()}).program];
+    ].join('\n'), {parser: getParser('babel')}).program];
   });
 
   describe('Traversal', function() {
@@ -136,7 +136,7 @@ describe('JSXCollection API', function() {
      */
     function findElements(source) {
       return Collection
-        .fromNodes([recast.parse(source, {parser: getParser()}).program])
+        .fromNodes([recast.parse(source, {parser: getParser('babel')}).program])
         .findJSXElements();
     }
 

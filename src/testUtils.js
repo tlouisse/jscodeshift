@@ -25,9 +25,13 @@ function applyTransform(module, options, input, testOptions = {}) {
   // Jest resets the module registry after each test, so we need to always get
   // a fresh copy of jscodeshift on every test run.
   let jscodeshift = require('./core');
-  if (testOptions.parser || module.parser) {
-    jscodeshift = jscodeshift.withParser(testOptions.parser || module.parser);
-  }
+  // There is no default parser any more (each parser's AST library is an
+  // optional peerDependency, so consumers only install what they pick). The
+  // test harness keeps tests terse by defaulting to 'babel' unless a test
+  // explicitly selects another parser. Set JSCODESHIFT_TEST_PARSER to run the
+  // whole suite against a different parser (e.g. JSCODESHIFT_TEST_PARSER=oxc).
+  const defaultTestParser = process.env.JSCODESHIFT_TEST_PARSER || 'babel';
+  jscodeshift = jscodeshift.withParser(testOptions.parser || module.parser || defaultTestParser);
 
   const output = transform(
     input,

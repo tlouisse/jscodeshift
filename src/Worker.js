@@ -13,10 +13,15 @@ const EventEmitter = require('events').EventEmitter;
 const async = require('neo-async');
 const fs = require('graceful-fs');
 const writeFileAtomic = require('write-file-atomic');
-const { DEFAULT_EXTENSIONS } = require('@babel/core');
 const getParser = require('./getParser');
 
 const jscodeshift = require('./core');
+
+// Same as @babel/core's DEFAULT_EXTENSIONS - inlined so requiring Worker.js
+// doesn't force a @babel/core install just to read a 6-item constant.
+// @babel/core is an optional peerDependency, only needed when --babel
+// (off by default) actually runs below.
+const DEFAULT_EXTENSIONS = ['.js', '.jsx', '.es6', '.es', '.mjs', '.cjs'];
 
 let presetEnv;
 try {
@@ -60,34 +65,46 @@ function setup(tr, babel) {
         {targets: {node: true}},
       ]);
     }
-    presets.push(
-      /\.tsx?$/.test(tr) ?
-        require('@babel/preset-typescript').default :
-        require('@babel/preset-flow').default
-    );
+    if (/\.tsx?$/.test(tr)) {
+      presets.push(require('@babel/preset-typescript').default);
+    }
 
-    require('@babel/register')({
-      configFile: false,
-      babelrc: false,
-      presets,
-      plugins: [
-        require('@babel/plugin-transform-class-properties').default,
-        require('@babel/plugin-transform-nullish-coalescing-operator').default,
-        require('@babel/plugin-transform-optional-chaining').default,
-        require('@babel/plugin-transform-modules-commonjs').default,
-        require('@babel/plugin-transform-private-methods').default,
-      ],
-      extensions: [...DEFAULT_EXTENSIONS, '.ts', '.tsx'],
-      // By default, babel register only compiles things inside the current working directory.
-      // https://github.com/babel/babel/blob/2a4f16236656178e84b05b8915aab9261c55782c/packages/babel-register/src/node.js#L140-L157
-      ignore: [
-        // Ignore parser related files
-        /@babel\/parser/,
-        /\/flow-parser\//,
-        /\/recast\//,
-        /\/ast-types\//,
-      ],
-    });
+    try {
+      require('@babel/register')({
+        configFile: false,
+        babelrc: false,
+        presets,
+        plugins: [
+          require('@babel/plugin-transform-class-properties').default,
+          require('@babel/plugin-transform-nullish-coalescing-operator').default,
+          require('@babel/plugin-transform-optional-chaining').default,
+          require('@babel/plugin-transform-modules-commonjs').default,
+          require('@babel/plugin-transform-private-methods').default,
+        ],
+        extensions: [...DEFAULT_EXTENSIONS, '.ts', '.tsx'],
+        // By default, babel register only compiles things inside the current working directory.
+        // https://github.com/babel/babel/blob/2a4f16236656178e84b05b8915aab9261c55782c/packages/babel-register/src/node.js#L140-L157
+        ignore: [
+          // Ignore parser related files
+          /@babel\/parser/,
+          /\/oxc-parser\//,
+          /\/recast\//,
+          /\/ast-types\//,
+        ],
+      });
+    } catch (err) {
+      throw new Error(
+        'Compiling the transform file with Babel (--babel) needs @babel/core ' +
+        'and friends installed as optional peerDependencies. Run:\n\n' +
+        '  npm install @babel/core @babel/register @babel/preset-typescript ' +
+        '@babel/plugin-transform-class-properties ' +
+        '@babel/plugin-transform-nullish-coalescing-operator ' +
+        '@babel/plugin-transform-optional-chaining ' +
+        '@babel/plugin-transform-modules-commonjs ' +
+        '@babel/plugin-transform-private-methods\n\n' +
+        `(original error: ${err.message})`
+      );
+    }
   }
 
   const module = require(tr);
