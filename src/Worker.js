@@ -50,10 +50,23 @@ if (module.parent) {
   setup(process.argv[2], process.argv[3]);
 }
 
+// The parser and the jscodeshift instance bound to it don't change between
+// files in a run, but prepareJscodeshift() is called once per file. Building
+// a fresh parser object and re-running withParser()/enrichCore() (which
+// Object.assigns every ast-types named type + builder and re-copies every
+// collection's filters/mappings) for each file is pure waste and heavy
+// allocation churn. Cache both per options object.
+let cachedOptions = null;
+let cachedJscodeshift = null;
 function prepareJscodeshift(options) {
+  if (cachedJscodeshift && cachedOptions === options) {
+    return cachedJscodeshift;
+  }
   const parser = parserFromTransform ||
     getParser(options.parser, options.parserConfig);
-  return jscodeshift.withParser(parser);
+  cachedJscodeshift = jscodeshift.withParser(parser);
+  cachedOptions = options;
+  return cachedJscodeshift;
 }
 
 function setup(tr, babel) {
